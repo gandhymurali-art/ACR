@@ -2222,14 +2222,18 @@ async function crawlAndhraDetails(requests) {
         console.log(`[QUEUE] Received ${requests.length} requests.`);
         logMessage("Script started.");
 
+
         browser = await puppeteer.launch({
-            headless: false,
+            executablePath: puppeteer.executablePath(),
+            headless: true,
             defaultViewport: null,
-            slowMo: 200,
             args: [
-                "--start-maximized",
-                "--disable-blink-features=AutomationControlled",
-            ],
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-blink-features=AutomationControlled"
+            ]
         });
 
         page = await browser.newPage();
