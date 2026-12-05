@@ -2222,17 +2222,40 @@ async function crawlAndhraDetails(requests) {
         console.log(`[QUEUE] Received ${requests.length} requests.`);
         logMessage("Script started.");
 
+        // browser = await puppeteer.launch({
+        //     headless: false,
+        //     defaultViewport: null,
+        //     slowMo: 200,
+        //     args: [
+        //         "--no-sandbox",
+        //         "--start-maximized",
+        //         "--disable-blink-features=AutomationControlled",
+        //     ],
+        // });
 
+        // browser = await puppeteer.launch({
+        //     executablePath: puppeteer.executablePath(),
+        //     headless: false,
+        //     defaultViewport: null,
+        //     args: [
+        //         "--no-sandbox",
+        //         "--disable-setuid-sandbox",
+        //         "--disable-dev-shm-usage",
+        //         "--disable-gpu",
+        //         "--disable-blink-features=AutomationControlled"
+        //     ]
+        // });
+        console.log("Browser path:", puppeteer.executablePath());
         browser = await puppeteer.launch({
             executablePath: puppeteer.executablePath(),
             headless: true,
             defaultViewport: null,
+            slowMo: 200,
             args: [
                 "--no-sandbox",
                 "--disable-setuid-sandbox",
                 "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-blink-features=AutomationControlled"
+                "--disable-gpu"
             ]
         });
 
