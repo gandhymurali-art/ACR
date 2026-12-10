@@ -34,7 +34,8 @@ function validateConfig(request) {
         khataNumber,
         surveyNumber,
         pattadarname,
-        docType
+        docType,
+        requestId
     } = request;
 
     // Common required fields
@@ -42,7 +43,8 @@ function validateConfig(request) {
         district,
         mandal,
         village,
-        docType
+        docType,
+        requestId
     };
 
     // Document-specific required fields
@@ -2018,9 +2020,9 @@ async function processSingleRequest(page, request) {
         village,
         khataNumber,
         surveyNumber,
-        propertyId = "111",
         pattadarname,
         docType,
+        requestId
     } = request;
 
     let activeStep = "Opening Adangal";
@@ -2165,7 +2167,7 @@ async function processSingleRequest(page, request) {
         try {
             screenshotBlobUrl = await uploadToBlob(
                 screenshotBuffer,
-                `Andhra/${docType}/result_${propertyId}.png`
+                `Andhra/${docType}/result_${requestId}.png`
             );
 
             console.log("[DATA] Screenshot uploaded:", screenshotBlobUrl);
@@ -2176,7 +2178,8 @@ async function processSingleRequest(page, request) {
 
         const finalResult = {
             data: responseData.Data,
-            blobUrl: screenshotBlobUrl
+            blobUrl: screenshotBlobUrl,
+            requestId
         };
 
 
@@ -2193,7 +2196,7 @@ async function processSingleRequest(page, request) {
     } catch (error) {
 
         console.error(
-            `[REQUEST ${propertyId}] Failed at ${activeStep}:`,
+            `[REQUEST ${requestId}] Failed at ${activeStep}:`,
             error.message
         );
 
