@@ -481,7 +481,8 @@ function waitForEnter(message) {
 async function waitForManualLogin(page) {
     const MAX_LOGIN_ATTEMPTS = 5;
 
-    const mobileNumber = "9465434150";
+    // const mobileNumber = "9465434150";
+    const mobileNumber = "9877772306";
 
     if (!/^\d{10}$/.test(mobileNumber)) {
         throw new Error(
@@ -2022,7 +2023,8 @@ async function processSingleRequest(page, request) {
         surveyNumber,
         pattadarname,
         docType,
-        requestId
+        requestId,
+        env='prod'
     } = request;
 
     let activeStep = "Opening Adangal";
@@ -2163,11 +2165,16 @@ async function processSingleRequest(page, request) {
         });
 
         let screenshotBlobUrl = null;
-
+        const folderName =
+            env?.toLowerCase() === "prod"
+                ? "Andhra"
+                : env?.toLowerCase() === "dev"
+                    ? "Dev_Andhra"
+                    : "QA_Andhra";
         try {
             screenshotBlobUrl = await uploadToBlob(
                 screenshotBuffer,
-                `Andhra/${docType}/result_${requestId}.png`
+                `${folderName}/${docType}/result_${requestId}.png`
             );
 
             console.log("[DATA] Screenshot uploaded:", screenshotBlobUrl);
@@ -2206,16 +2213,31 @@ async function processSingleRequest(page, request) {
 }
     
 async function crawlAndhraDetails(requests) {
-
     const results = [];
     
     let browser = null;
     let page = null;
     let activeStep = "Configuration validation";
+    let batchError = null;
 
     try {
         if (!Array.isArray(requests) || requests.length === 0) {
             throw new Error("No property requests received.");
+        }
+        
+
+        const firstRequest = requests[0];
+        const env = firstRequest.env?.toLowerCase();
+
+        const webhookUrl =
+            env === "prod"
+                ? process.env.ANDHRA_PROD_WEBHOOK_URL
+                : env === "dev"
+                    ? process.env.ANDHRA_DEV_WEBHOOK_URL
+                    : process.env.ANDHRA_QA_WEBHOOK_URL;
+
+        if (!webhookUrl) {
+            throw new Error(`Webhook URL is missing for environment: ${env}`);
         }
 
         for (const request of requests) {
@@ -2287,6 +2309,7 @@ async function crawlAndhraDetails(requests) {
         await waitForManualLogin(page);
         const sessionStartTime = Date.now();
         const SESSION_LIMIT = 17 * 60 * 1000; // 17 minutes
+        try {
 
         for (let i = 0; i < requests.length; i++) {
             const request = requests[i];
@@ -2354,18 +2377,48 @@ async function crawlAndhraDetails(requests) {
                 break;
             }
         }
+        } catch (error) {
+            console.error("[BATCH] Unexpected error:", error.message);
+            batchError = error.message;
+        }
+
         const completed = results.filter(r => r.status === "COMPLETED").length;
         const failed = results.filter(r => r.status === "FAILED").length;
         const notProcessed = results.filter(r => r.status === "NOT_PROCESSED").length;
 
-        return {
-            success: failed === 0 && notProcessed === 0,
+        const finalPayload = {
+            success:true,
             total: requests.length,
             completed,
             failed,
             notProcessed,
+            batchError,
             results
         };
+
+        try {
+            const response = await axios.post(
+                webhookUrl,
+                finalPayload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-webhook-secret": process.env.WEBHOOK_SECRET
+                    },
+                    timeout: 60000
+                }
+            );
+
+            console.log("[WEBHOOK] Results submitted successfully:", response.status);
+
+        } catch (error) {
+            console.error(
+                "[WEBHOOK] Failed to submit results:",
+                error.response?.data || error.message
+            );
+        }
+
+        return finalPayload;
     }
     catch (error) {
         console.error("\n========================================");
