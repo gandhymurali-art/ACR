@@ -2231,10 +2231,10 @@ async function crawlAndhraDetails(requests) {
 
         const webhookUrl =
             env === "prod"
-                ? process.env["andhra-prod-webhook-url"]
+                ? process.env.ANDHRA_PROD_WEBHOOK_URL
                 : env === "dev"
-                    ? process.env["andhra-dev-webhook-url"]
-                    : process.env["andhra-qa-webhook-url"];
+                    ? process.env.ANDHRA_DEV_WEBHOOK_URL
+                    : process.env.ANDHRA_QA_WEBHOOK_URL;
 
         if (!webhookUrl) {
             throw new Error(`Webhook URL is missing for environment: ${env}`);
