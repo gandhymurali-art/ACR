@@ -1,5 +1,6 @@
 const express = require("express");
 const { crawlAndhraDetails } = require("./andhraScript");
+const { crawlAndhraDetailsSelf } = require("./andhraScriptSelf");
 const { crawl } = require("./script");
 const { crawlUsingPPNumber } = require("./pattadarPassbookScript");
 
@@ -90,6 +91,34 @@ app.post("/crawlAndhraDetails", async (req, res) => {
         console.log("==================================");
 
         const result = await crawlAndhraDetails(req.body);
+
+        res.status(200).json({
+            success: true,
+            data: result
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            success: false,
+            message: err.message
+        });
+
+    }
+
+});
+
+app.post("/crawlAndhraDetailsSelf", async (req, res) => {
+    try {
+
+        console.log("==================================");
+        console.log("New crawlAndhraDetailsSelf Request");
+        console.log(req.body);
+        console.log("==================================");
+
+        const result = await crawlAndhraDetailsSelf(req.body);
 
         res.status(200).json({
             success: true,
